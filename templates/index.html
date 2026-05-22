@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hotel Review Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">Flask · BERT fine-tuné · Avis d'hôtels</div>
+      <h1>Classez une critique en 1 à 5 étoiles.</h1>
+      <p class="lead">
+        Cette interface exploite le meilleur modèle du notebook de classification, à savoir le fine-tuning BERT.
+        L'application renvoie la classe prédite, la confiance et la distribution complète des probabilités.
+      </p>
+
+      <div class="status-row">
+        <div class="status-card">
+          <span class="status-label">Modèle chargé</span>
+          <strong>{{ model_source }}</strong>
+        </div>
+        <div class="status-card accent">
+          <span class="status-label">Prêt pour API</span>
+          <strong>/api/predict</strong>
+        </div>
+      </div>
+
+      {% if warning %}
+      <div class="warning">{{ warning }}</div>
+      {% endif %}
+    </section>
+
+    <section class="workspace">
+      <form class="panel input-panel" method="post">
+        <label for="review">Texte de la critique</label>
+        <textarea id="review" name="review" rows="10" placeholder="Exemple: L'hôtel était propre, le personnel accueillant et la chambre très confortable.">{{ review_text }}</textarea>
+        <div class="actions">
+          <button type="submit">Analyser la critique</button>
+          <p>Le texte est tronqué à 256 tokens pour l'inférence.</p>
+        </div>
+      </form>
+
+      <aside class="panel result-panel">
+        <div class="panel-title">Résultat</div>
+        {% if error %}
+        <div class="error-box">{{ error }}</div>
+        {% elif result %}
+        <div class="score-block">
+          <span class="score-label">Prédiction</span>
+          <h2>{{ result.label }}</h2>
+          <p>Note estimée: <strong>{{ result.star_rating }}/5</strong></p>
+          <p>Confiance: <strong>{{ result.confidence }}%</strong></p>
+        </div>
+
+        <div class="probabilities">
+          {% for item in result.probabilities %}
+          <div class="prob-row">
+            <div class="prob-head">
+              <span>{{ item.label }}</span>
+              <strong>{{ item.value }}%</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: {{ item.value }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+          Saisissez une critique, puis lancez l'analyse pour voir la prédiction du modèle.
+        </div>
+        {% endif %}
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
